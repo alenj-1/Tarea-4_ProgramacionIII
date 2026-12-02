@@ -12,11 +12,18 @@ namespace Pasalo
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
-            // Configuración del DbContext con base de datos In-Memory
+            // Configuración del DbContext con base de datos SQLite
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
-                options.UseInMemoryDatabase("PasaloDb"));
+                options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             var app = builder.Build();
+
+            // Aplica las migraciones de la base de datos
+            using (var scope = app.Services.CreateScope())
+            {
+                var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+                context.Database.Migrate();
+            }
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

@@ -361,3 +361,13 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# Archivos de base de datos SQLite
+PasaloDb
+PasaloDb-shm
+PasaloDb-wal
+PasaloDb-journal
+
+# Archivos del SO
+desktop.ini
+Thumbs.db
