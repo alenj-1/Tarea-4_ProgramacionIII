@@ -52,6 +52,11 @@ td, dd {
     border-radius: 5px;
 }
 
+.saludo-usuario {
+    color: var(--papel);
+    font-size: 0.95rem;
+    white-space: nowrap;
+}
 
 /* Pie de página */
 .footer-pasalo {

@@ -3,7 +3,7 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>@ViewData["Title"] | Pasalo</title>
+        <title>@ViewData["Title"] | Pásalo</title>
 
         <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
         <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -14,29 +14,50 @@
             <nav class="navbar navbar-expand-sm navbar-dark navbar-pasalo">
                 <div class="container">
                     <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">
-                        Pasalo<span class="punto-marca">.</span>
+                        Pásalo<span class="punto-marca">.</span>
                     </a>
 
                     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menuPrincipal"
-                            aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menú">
-                        <span class="navbar-toggler-icon"></span>
+                            aria-controls="menuPrincipal" aria-expanded="false" aria-label="Mostrar menú"><span class="navbar-toggler-icon"></span>
                     </button>
 
                     @* Enlaces de navegación *@
                     <div class="collapse navbar-collapse" id="menuPrincipal">
-                        <ul class="navbar-nav ms-auto">
+                        <ul class="navbar-nav me-auto">
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Home" asp-action="Index">
                                     Inicio
                                 </a>
                             </li>
-
+                            
                             <li class="nav-item">
                                 <a class="nav-link" asp-controller="Articulos" asp-action="Index">
                                     Donaciones
                                 </a>
                             </li>
                         </ul>
+                        
+                        @* Opciones de autenticación *@
+                        <div class="d-flex flex-column flex-sm-row align-items-start align-items-sm-center gap-3 ms-sm-auto mt-3 mt-sm-0">
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <span class="saludo-usuario">
+                                    Bienvenido, @User.Identity.Name!
+                                </span>
+                                
+                                <form asp-controller="Account" asp-action="Logout" method="post" class="mb-0">
+                                    <button type="submit" id="btnLogout" class="btn btn-outline-light btn-sm">
+                                        Cerrar sesión
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <a class="btn btn-outline-light btn-sm" asp-controller="Account" asp-action="Login">
+                                    Iniciar sesión
+                                </a>
+                            }
+                        </div>
                     </div>
                 </div>
             </nav>
@@ -48,7 +69,7 @@
 
         @* Pie de página *@
         <footer class="footer-pasalo text-center py-3">
-            <p class="mb-1">&copy; @DateTime.Now.Year Pasalo</p>
+            <p class="mb-1">&copy; @DateTime.Now.Year Pásalo</p>
             <p class="mb-0">Todos los derechos reservados.</p>
         </footer>
 

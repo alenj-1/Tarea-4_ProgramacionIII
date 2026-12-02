@@ -1,10 +1,12 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Pasalo.Data;
 using Pasalo.Models;
 
 namespace Pasalo.Controllers
 {
+    [Authorize]
     public class ArticulosController : Controller
     {
         private readonly ApplicationDbContext _context;
