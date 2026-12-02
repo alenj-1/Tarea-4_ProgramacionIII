@@ -16,10 +16,23 @@ namespace Pasalo.Controllers
             _context = context;
         }
 
-        // GET
+        // Muestra el listado y aplica los filtros seleccionados
         [HttpGet]
         public IActionResult Index(string? busqueda, string? categoria, string? condicion, bool? disponible)
         {
+            ViewData["Busqueda"] = busqueda;
+            ViewData["Categoria"] = categoria;
+            ViewData["Condicion"] = condicion;
+            ViewData["Disponible"] = disponible;
+
+            // Valida la longitud del término de búsqueda
+            if (busqueda != null && busqueda.Length > 100)
+            {
+                ViewData["ErrorBusqueda"] = "La búsqueda no puede superar los 100 caracteres.";
+
+                return View(new List<Articulo>());
+            }
+
             var consulta = _context.Articulos.AsNoTracking();
 
             if (!string.IsNullOrWhiteSpace(busqueda))
@@ -44,36 +57,38 @@ namespace Pasalo.Controllers
             }
 
             ViewData["Busqueda"] = busqueda;
-            ViewData["Categoria"] = categoria;
-            ViewData["Condicion"] = condicion;
-            ViewData["Disponible"] = disponible;
             ViewData["HayDonaciones"] = _context.Articulos.Any();
 
             return View(consulta.ToList());
         }
 
-        // GET
+        // Muestra los detalles de una donación existente
         [HttpGet]
         public IActionResult Details(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest("El id de la donación debe ser mayor que cero.");
+            }
+
             var articulo = _context.Articulos.Find(id);
 
             if (articulo == null)
             {
-                return NotFound();
+                return NotFound("No se pudo encontrar la donación solicitada.");
             }
 
             return View(articulo);
         }
 
-        // GET
+        // Abre el formulario para publicar una donación
         [HttpGet]
         public IActionResult Create()
         {
             return View();
         }
 
-        // POST
+        // Valida y guarda una donación nueva
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Create([Bind("Nombre,Categoria,Descripcion,Condicion,Ubicacion,Telefono")] Articulo articulo)
@@ -93,30 +108,40 @@ namespace Pasalo.Controllers
             return View(articulo);
         }
 
-        // GET
+        // Carga los datos de la donación que se va a editar
         [HttpGet]
         public IActionResult Edit(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest("El id de la donación debe ser mayor que cero.");
+            }
+
             var articulo = _context.Articulos.Find(id);
 
             if (articulo == null)
             {
-                return NotFound();
+                return NotFound("No se pudo encontrar la donación solicitada.");
             }
 
             return View(articulo);
         }
 
-        // POST
+        // Valida y guarda los cambios de una donación
         [HttpPost]
         [ValidateAntiForgeryToken]
         public IActionResult Edit([FromRoute] int id, [Bind("Nombre,Categoria,Descripcion,Condicion,Ubicacion,Telefono,Disponible")] Articulo articulo)
         {
+            if (id <= 0)
+            {
+                return BadRequest("El id de la donación debe ser mayor que cero.");
+            }
+
             var articuloExistente = _context.Articulos.Find(id);
 
             if (articuloExistente == null)
             {
-                return NotFound();
+                return NotFound("No se pudo encontrar la donación solicitada.");
             }
 
             if (ModelState.IsValid)
@@ -139,31 +164,41 @@ namespace Pasalo.Controllers
             return View(articulo);
         }
 
-        // GET
+        // Muestra la donación antes de confirmar su eliminación
         [HttpGet]
         public IActionResult Delete(int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest("El id de la donación debe ser mayor que cero.");
+            }
+
             var articulo = _context.Articulos.Find(id);
 
             if (articulo == null)
             {
-                return NotFound();
+                return NotFound("No se pudo encontrar la donación solicitada.");
             }
 
             return View(articulo);
         }
 
-        // POST
+        // Elimina la donación seleccionada y vuelve al listado
         [HttpPost]
         [ActionName("Delete")]
         [ValidateAntiForgeryToken]
         public IActionResult DeleteConfirmed([FromRoute] int id)
         {
+            if (id <= 0)
+            {
+                return BadRequest("El id de la donación debe ser mayor que cero.");
+            }
+
             var articulo = _context.Articulos.Find(id);
 
             if (articulo == null)
             {
-                return NotFound();
+                return NotFound("No se pudo encontrar la donación solicitada.");
             }
 
             _context.Articulos.Remove(articulo);
@@ -173,6 +208,7 @@ namespace Pasalo.Controllers
             return RedirectToAction(nameof(Index));
         }
 
+        // Guarda el teléfono formateado con guiones
         private static string FormatearTelefono(string telefono)
         {
             var digitos = telefono.Replace("-", "");

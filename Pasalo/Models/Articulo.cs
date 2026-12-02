@@ -36,6 +36,7 @@ namespace Pasalo.Models
 
         public bool Disponible { get; set; } = true;
 
+        // Comprueba que la categoría y la condición estén entre las opciones válidas
         public IEnumerable<ValidationResult> Validate(ValidationContext validationContext)
         {
             if (!OpcionesArticulo.Categorias.Contains(Categoria))

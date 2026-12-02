@@ -25,7 +25,10 @@
 <form asp-action="Index" method="get" class="panel mb-4">
     <div class="mb-3">
         <label for="busqueda" class="form-label">Buscar artículo</label>
-        <input type="search" id="busqueda" name="busqueda" class="form-control" value="@ViewData["Busqueda"]" placeholder="Escribe el nombre de un artículo..." />
+        <input type="search" id="busqueda" name="busqueda" class="form-control" value="@ViewData["Busqueda"]" maxlength="100" placeholder="Escribe el nombre de un artículo..." />
+        <div class="form-text">
+            Máximo 100 caracteres.
+        </div>
     </div>
 
     <div class="row">
@@ -82,7 +85,13 @@
     </div>
 </form>
 
-@if (!Model.Any())
+@if (ViewData["ErrorBusqueda"] != null)
+{
+    <div class="alert alert-danger" role="alert" id="errorBusqueda">
+        @ViewData["ErrorBusqueda"]
+    </div>
+}
+else if (!Model.Any())
 {
     if (ViewData["HayDonaciones"] is true)
     {
