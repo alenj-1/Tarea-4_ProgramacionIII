@@ -27,8 +27,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Data\" />
-    <Folder Include="Helpers\" />
     <Folder Include="Tests\" />
     <Folder Include="Reports\" />
     <Folder Include="Pages\" />
