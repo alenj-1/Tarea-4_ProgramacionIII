@@ -27,9 +27,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="Tests\" />
     <Folder Include="Reports\" />
     <Folder Include="Pages\" />
+    <Folder Include="Tests\" />
   </ItemGroup>
 
 </Project>

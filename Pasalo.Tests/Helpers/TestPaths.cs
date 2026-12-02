@@ -8,7 +8,11 @@
 
         public static string Database => Path.GetFullPath(Path.Combine(TestProject, "..", "Pasalo", "PasaloTestDb"));
 
-        // Busca la carpeta del proyecto sin depender de la ruta
+        public static string Reports => Path.Combine(TestProject, "Reports");
+
+        public static string Screenshots => Path.Combine(Reports, "Screenshots");
+
+        // Busca el proyecto desde la carpeta donde se ejecutan las pruebas
         private static string BuscarProyecto()
         {
             DirectoryInfo? carpeta = new DirectoryInfo(AppContext.BaseDirectory);

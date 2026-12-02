@@ -1,0 +1,323 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Pásalo. - Reporte de pruebas automatizadas</title>
+
+        <style>
+            * {
+                box-sizing: border-box;
+            }
+
+            :root {
+                --bosque: #263a32;
+                --bosque-claro: #40594d;
+                --terracota: #a94d32;
+                --crema: #f4ede1;
+                --papel: #fffaf3;
+                --borde: #dfd5c7;
+                --texto: #292522;
+                --muted: #655f58;
+            }
+
+            body {
+                margin: 0;
+                background: var(--crema);
+                color: var(--texto);
+                font: 15px/1.55 system-ui, Arial, sans-serif;
+            }
+
+            main {
+                max-width: 1160px;
+                margin: 0 auto;
+                padding: 32px 24px 48px;
+            }
+
+            header {
+                background: var(--bosque);
+                color: var(--papel);
+                padding: 28px 32px;
+                border-radius: 12px;
+            }
+
+            .punto {
+                color: #e19070;
+            }
+
+            h1 {
+                font-size: clamp(23px, 4vw, 34px);
+                margin: 0 0 2px;
+                line-height: 1.25;
+            }
+
+            header p {
+                margin: 7px 0 0;
+                color: #e3e8df;
+                font-size: 13px;
+            }
+
+            .resumen {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 14px;
+                margin: 22px 0 30px;
+            }
+
+            .indicador {
+                background: var(--papel);
+                border: 1px solid var(--borde);
+                border-radius: 10px;
+                padding: 18px;
+            }
+
+            .indicador strong {
+                display: block;
+                font-size: 30px;
+                line-height: 1.2;
+                color: var(--bosque);
+            }
+
+            .indicador span {
+                color: var(--muted);
+                font-size: 13px;
+            }
+
+            .indicador .correcto {
+                color: #267447;
+            }
+            
+            .indicador .fallido {
+                color: #a12631;
+            }
+
+            .caso {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                gap: 24px;
+                background: var(--papel);
+                border: 1px solid var(--borde);
+                border-radius: 10px;
+                padding: 22px;
+                margin: 12px 0;
+                align-items: start;
+            }
+
+            .tipo {
+                font-size: 13px;
+                font-weight: 750;
+                color: var(--terracota);
+            }
+
+            h3 {
+                margin: 5px 0 10px;
+                font-size: 20px;
+                color: var(--bosque);
+                line-height: 1.3;
+                overflow-wrap: anywhere;
+            }
+
+            .estado {
+                display: inline-block;
+                border-radius: 5px;
+                padding: 3px 9px;
+                font-weight: 700;
+                font-size: 12px;
+            }
+
+            .estado.Passed {
+                color: #1b6339;
+                background: #e0eee1;
+            }
+
+            .estado.Failed {
+                color: #922534;
+                background: #f9e1e1;
+            }
+
+            .estado.Other {
+                color: #5b5145;
+                background: #eee6da;
+            }
+
+            .detalle {
+                color: var(--muted);
+                font-size: 13px;
+                margin: 9px 0 0;
+                overflow-wrap: anywhere;
+            }
+
+            .mensaje {
+                white-space: pre-wrap;
+                overflow-wrap: anywhere;
+                margin: 13px 0;
+            }
+
+            .evidencias {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+                gap: 12px;
+            }
+
+            figure {
+                margin: 0;
+                min-width: 0;
+            }
+
+            figure img {
+                display: block;
+                width: 100%;
+                border: 1px solid var(--borde);
+                border-radius: 6px;
+                background: white;
+            }
+
+            a {
+                color: var(--bosque-claro);
+            }
+
+            a:hover {
+                color: var(--terracota);
+            }
+
+            .vacio {
+                color: var(--muted);
+                font-size: 13px;
+            }
+
+            .evidencias a {
+                display: block;
+                cursor: zoom-in;
+            }
+
+            .evidencias a:focus-visible {
+                outline: 3px solid var(--terracota);
+                outline-offset: 3px;
+            }
+
+            #visor {
+                position: fixed;
+                inset: 0;
+                width: 100%;
+                height: 100%;
+                max-width: none;
+                max-height: none;
+                margin: 0;
+                padding: 52px 16px 16px;
+                border: 0;
+                background: #101713;
+                color: white;
+            }
+
+            #visor[open] {
+                display: grid;
+                place-items: center;
+            }
+
+            #visor::backdrop {
+                background: #101713;
+            }
+
+            #visor img {
+                display: block;
+                width: auto;
+                height: auto;
+                max-width: 100%;
+                max-height: calc(100dvh - 68px);
+                object-fit: contain;
+                cursor: zoom-out;
+            }
+
+            #cerrar-visor {
+                position: absolute;
+                top: 12px;
+                right: 16px;
+                border: 1px solid #8d9a93;
+                border-radius: 6px;
+                padding: 7px 14px;
+                background: #263a32;
+                color: white;
+                font: inherit;
+                cursor: pointer;
+            }
+
+            @media (max-width: 720px) {
+                main {
+                    padding: 16px;
+                }
+
+                header {
+                    padding: 22px;
+                }
+
+                .resumen {
+                    grid-template-columns: 1fr 1fr;
+                }
+
+                .caso {
+                    grid-template-columns: 1fr;
+                    gap: 16px;
+                    padding: 16px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <main>
+            <header>
+                <h1>Pásalo<span class="punto">.</span> - Reporte de pruebas automatizadas</h1>
+                <p>Hecho con Selenium WebDriver y NUnit · {{URL}} · Ejecutado: {{INICIO}}</p>
+            </header>
+            <section class="resumen" aria-label="Resumen de resultados">
+                <div class="indicador"><strong>{{TOTAL}}</strong><span>Escenarios registrados</span></div>
+                <div class="indicador"><strong class="correcto">{{CORRECTOS}}</strong><span>Correctos</span></div>
+                <div class="indicador"><strong class="fallido">{{FALLIDOS}}</strong><span>Fallidos</span></div>
+                <div class="indicador"><strong>{{OTROS}}</strong><span>Otros resultados</span></div>
+            </section>
+
+            {{TARJETAS}}
+        </main>
+        
+        <dialog id="visor" aria-label="Captura ampliada">
+            <button id="cerrar-visor" type="button" onclick="visor.close()">Cerrar</button>
+            <img id="captura-ampliada" alt="Evidencia ampliada" onclick="visor.close()">
+        </dialog>
+        
+        <script>
+            const visor = document.getElementById('visor');
+            const imagen = document.getElementById('captura-ampliada');
+            let pantallaDelVisor = false;
+
+            async function abrirCaptura(ruta) {
+                imagen.src = ruta;
+                visor.showModal();
+
+                if (document.fullscreenElement) return;
+
+                try {
+                    await document.documentElement.requestFullscreen();
+                    pantallaDelVisor = true;
+                    if (!visor.open) cerrarPantalla();
+                } catch (error) {
+                
+                }
+            }
+
+            function cerrarPantalla() {
+                if (pantallaDelVisor) {
+                    pantallaDelVisor = false;
+                    if (document.fullscreenElement) document.exitFullscreen();
+                }
+            }
+
+            visor.addEventListener('close', cerrarPantalla);
+            document.addEventListener('fullscreenchange', function () {
+                if (document.fullscreenElement) return;
+                if (pantallaDelVisor) {
+                    pantallaDelVisor = false;
+                    visor.close();
+                }
+            });
+        </script>
+    </body>
+</html>
