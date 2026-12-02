@@ -49,6 +49,14 @@ namespace Pasalo.Tests.Pages
             driver.FindElement(btnLogin).Click();
         }
 
+        // Cierra la sesión del usuario
+        public void CerrarSesion()
+        {
+            driver.FindElement(btnLogout).Click();
+
+            wait.Until(d => EnLogin());
+        }
+
         // Quita el límite del campo para probar valores superiores a 50 caracteres
         public void QuitarLimiteDelCampoUsuario()
         {
@@ -57,6 +65,16 @@ namespace Pasalo.Tests.Pages
             var javascript = (IJavaScriptExecutor)driver;
 
             javascript.ExecuteScript("arguments[0].removeAttribute('maxlength');", campoUsuario);
+        }
+
+        // Quita la restricción de longitud de la contraseña
+        public void QuitarLimiteDelCampoPassword()
+        {
+            var campoPassword = driver.FindElement(password);
+
+            var javascript = (IJavaScriptExecutor)driver;
+
+            javascript.ExecuteScript("arguments[0].removeAttribute('maxlength');", campoPassword);
         }
 
         // Obtiene el mensaje de credenciales incorrectas
@@ -69,6 +87,12 @@ namespace Pasalo.Tests.Pages
         public string ObtenerErrorUsuario()
         {
             return EsperarMensaje(errorUsuario);
+        }
+
+        // Obtiene el mensaje de validación de la contraseña
+        public string ObtenerErrorPassword()
+        {
+            return EsperarMensaje(By.CssSelector("[data-valmsg-for='Password']"));
         }
 
         // Obtiene el saludo del usuario autenticado
