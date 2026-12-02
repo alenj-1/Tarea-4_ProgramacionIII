@@ -1,5 +1,8 @@
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Pasalo.Data;
+using Pasalo.Models;
 
 namespace Pasalo
 {
@@ -16,6 +19,24 @@ namespace Pasalo
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
+            // Servicio para que las contraseñas queden protegidas con hash
+            builder.Services.AddScoped<IPasswordHasher<Usuario>, PasswordHasher<Usuario>>();
+
+            // Configuración de la autenticación usando cookies
+            builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+                .AddCookie(options =>
+                {
+                    options.LoginPath = "/Account/Login";
+                    options.Cookie.Name = "Pasalo.Auth";
+                    options.Cookie.HttpOnly = true;
+                    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                    options.Cookie.SameSite = SameSiteMode.Lax;
+                    options.ExpireTimeSpan = TimeSpan.FromHours(2);
+                    options.SlidingExpiration = true;
+                });
+
+            builder.Services.AddAuthorization();
+
             var app = builder.Build();
 
             // Aplica las migraciones de la base de datos
@@ -23,6 +44,24 @@ namespace Pasalo
             {
                 var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
                 context.Database.Migrate();
+
+                // Crea un usuario de demostración
+                if (app.Environment.IsDevelopment())
+                {
+                    if (!context.Usuarios.Any(u => u.NombreUsuario == "Alen"))
+                    {
+                        var passwordHasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher<Usuario>>();
+
+                        var usuario = new Usuario
+                        {
+                            NombreUsuario = "Alen"
+                        };
+
+                        usuario.PasswordHash = passwordHasher.HashPassword(usuario, "Pasalo1");
+                        context.Usuarios.Add(usuario);
+                        context.SaveChanges();
+                    }
+                }
             }
 
             // Configure the HTTP request pipeline.
