@@ -12,6 +12,12 @@ namespace Pasalo
         {
             var builder = WebApplication.CreateBuilder(args);
 
+            // Sirve para cargar los archivos CSS, Bootstrap y JS durante las pruebas
+            if (builder.Environment.IsEnvironment("Testing"))
+            {
+                builder.WebHost.UseStaticWebAssets();
+            }
+
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
@@ -46,7 +52,7 @@ namespace Pasalo
                 context.Database.Migrate();
 
                 // Crea un usuario de demostración
-                if (app.Environment.IsDevelopment())
+                if (app.Environment.IsDevelopment() || app.Environment.IsEnvironment("Testing"))
                 {
                     if (!context.Usuarios.Any(u => u.NombreUsuario == "Alen"))
                     {
@@ -75,6 +81,7 @@ namespace Pasalo
             app.UseHttpsRedirection();
             app.UseRouting();
 
+            app.UseAuthentication();
             app.UseAuthorization();
 
             app.MapStaticAssets();

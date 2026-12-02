@@ -371,3 +371,9 @@ PasaloDb-journal
 # Archivos del SO
 desktop.ini
 Thumbs.db
+
+# Base de datos de pruebas
+PasaloTestDb
+PasaloTestDb-shm
+PasaloTestDb-wal
+PasaloTestDb-journal
