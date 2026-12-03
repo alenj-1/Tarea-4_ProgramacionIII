@@ -206,5 +206,37 @@ namespace Pasalo.Tests.Pages
         {
             return driver.FindElement(By.TagName("body")).Text;
         }
+
+        // Abre el formulario para editar una donación
+        public void AbrirEdicion(int id)
+        {
+            driver.Navigate().GoToUrl(TestPaths.BaseUrl + "/Articulos/Edit/" + id);
+
+            wait.Until(d => d.FindElement(nombre).Displayed);
+        }
+
+        // Devuelve el valor actual que tiene un campo del formulario
+        public string ObtenerValorCampo(string campo)
+        {
+            return driver.FindElement(By.Id(campo)).GetDomProperty("value") ?? "";
+        }
+
+        // Modifica el nombre de la donación
+        public void CambiarNombre(string nuevoNombre)
+        {
+            Escribir(nombre, nuevoNombre);
+        }
+
+        // Modifica la disponibilidad de la donación
+        public void CambiarDisponibilidad(string disponibilidad)
+        {
+            Seleccionar(By.Id("Disponible"), disponibilidad);
+        }
+
+        // Guarda los cambios
+        public void GuardarCambios()
+        {
+            driver.FindElement(btnPublicar).Click();
+        }
     }
 }
