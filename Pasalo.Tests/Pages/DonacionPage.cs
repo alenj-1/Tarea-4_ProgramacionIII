@@ -271,5 +271,30 @@ namespace Pasalo.Tests.Pages
         {
             driver.FindElement(By.LinkText("Volver al listado")).Click();
         }
+
+        // Busca donaciones y aplica los filtros que se seleccionaron
+        public void BuscarYFiltrar(string texto, string categoria = "", string condicion = "", string disponible = "")
+        {
+            Escribir(By.Id("busqueda"), texto);
+            Seleccionar(By.Id("categoria"), categoria);
+            Seleccionar(By.Id("condicion"), condicion);
+            Seleccionar(By.Id("disponible"), disponible);
+            driver.FindElement(By.CssSelector("form[method='get'] button[type='submit']")).Click();
+        }
+
+        // Limpia la búsqueda y los filtros que estaban aplicados
+        public void LimpiarFiltros()
+        {
+            driver.FindElement(By.LinkText("Limpiar filtros")).Click();
+        }
+
+        // Devuelve el mensaje de validación de la búsqueda
+        public string ObtenerErrorBusqueda()
+        {
+            var selector = By.Id("errorBusqueda");
+
+            wait.Until(d => d.FindElement(selector).Displayed);
+            return driver.FindElement(selector).Text;
+        }
     }
 }
