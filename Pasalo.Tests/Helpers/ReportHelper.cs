@@ -6,7 +6,7 @@ namespace Pasalo.Tests.Helpers
 {
     public static class ReportHelper
     {
-        private static readonly List<string> tarjetas = new List<string>();
+        private static readonly List<(string Historia, string Contenido)> tarjetas = new List<(string Historia, string Contenido)>();
         private static int correctos;
         private static int fallidos;
         private static int otros;
@@ -95,7 +95,7 @@ namespace Pasalo.Tests.Helpers
             }
 
             tarjeta.AppendLine("</div></article>");
-            tarjetas.Add(tarjeta.ToString());
+            tarjetas.Add((historia, tarjeta.ToString()));
             GenerarReporte();
         }
 
@@ -110,7 +110,7 @@ namespace Pasalo.Tests.Helpers
         {
             string rutaPlantilla = Path.Combine(TestPaths.TestProject, "Helpers", "ReportTemplate.html");
             string html = File.ReadAllText(rutaPlantilla);
-            string contenido = string.Join(Environment.NewLine, tarjetas);
+            string contenido = string.Join(Environment.NewLine, tarjetas.OrderBy(t => t.Historia).Select(t => t.Contenido));
 
             if (tarjetas.Count == 0)
             {
