@@ -154,5 +154,57 @@ namespace Pasalo.Tests.Pages
 
             return "";
         }
+
+        // Abre los detalles de una donación desde el listado
+        public void VerDetalles(string nombreArticulo)
+        {
+            foreach (var fila in driver.FindElements(filas))
+            {
+                var celdas = fila.FindElements(By.TagName("td"));
+
+                if (celdas.Count > 0)
+                {
+                    if (celdas[0].Text == nombreArticulo)
+                    {
+                        fila.FindElement(By.LinkText("Ver detalles")).Click();
+                        return;
+                    }
+                }
+            }
+
+            throw new NoSuchElementException("No se encontró la donación en el listado.");
+        }
+
+        // Abre los detalles de una donación a partir de su id
+        public void AbrirDetalles(int id)
+        {
+            driver.Navigate().GoToUrl(TestPaths.BaseUrl + "/Articulos/Details/" + id);
+        }
+
+        // Devuelve el nombre del artículo en la vista de detalles
+        public string ObtenerNombreDetalle()
+        {
+            return driver.FindElement(By.TagName("h1")).Text;
+        }
+
+        // Devuelve el valor de un dato mostrado en los detalles
+        public string ObtenerDatoDetalle(string campo)
+        {
+            var selector = By.XPath("//dt[normalize-space(.)='" + campo + "']/following-sibling::dd[1]");
+
+            return driver.FindElement(selector).Text;
+        }
+
+        // Devuelve el mensaje informativo del listado
+        public string ObtenerMensajeListado()
+        {
+            return driver.FindElement(By.CssSelector(".alert-info")).Text;
+        }
+
+        // Devuelve el texto mostrado en la página
+        public string ObtenerTextoPagina()
+        {
+            return driver.FindElement(By.TagName("body")).Text;
+        }
     }
 }
