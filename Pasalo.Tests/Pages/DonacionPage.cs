@@ -238,5 +238,38 @@ namespace Pasalo.Tests.Pages
         {
             driver.FindElement(btnPublicar).Click();
         }
+
+        // Abre el formulario para eliminar una donación
+        public void AbrirEliminacion(int id)
+        {
+            driver.Navigate().GoToUrl(TestPaths.BaseUrl + "/Articulos/Delete/" + id);
+            wait.Until(d => d.FindElement(By.CssSelector("button.btn-danger")).Displayed);
+        }
+
+        // Confirma o cancela la eliminación de una donación
+        public string Eliminar(bool confirmar)
+        {
+            driver.FindElement(By.CssSelector("button.btn-danger")).Click();
+
+            var alerta = driver.SwitchTo().Alert();
+            string mensaje = alerta.Text ?? "";
+
+            if (confirmar)
+            {
+                alerta.Accept();
+            }
+            else
+            {
+                alerta.Dismiss();
+            }
+
+            return mensaje;
+        }
+
+        // Regresa al listado de donaciones
+        public void VolverAlListado()
+        {
+            driver.FindElement(By.LinkText("Volver al listado")).Click();
+        }
     }
 }
